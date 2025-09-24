@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title mb-3">Cadastrar produto</h5>
+        <form action="{{ url_for('create_product') }}" method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Nome *</label>
+              <input type="text" name="name" class="form-control" required>
+              <div class="invalid-feedback">Informe o nome.</div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label">Código *</label>
+              <input type="text" name="code" class="form-control" required>
+              <div class="invalid-feedback">Informe o código.</div>
+            </div>
+
+            <div class="col-6 col-md-3">
+              <label class="form-label">Quantidade *</label>
+              <input type="number" name="quantity" min="0" value="0" class="form-control" required>
+              <div class="invalid-feedback">Quantidade inválida.</div>
+            </div>
+
+            <div class="col-6 col-md-3">
+              <label class="form-label">Valor (R$) *</label>
+              <input type="number" name="price" min="0" step="0.01" value="0.00" class="form-control" required>
+              <div class="invalid-feedback">Valor inválido.</div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Descrição</label>
+              <textarea name="description" rows="3" class="form-control" placeholder="Detalhes do produto"></textarea>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Imagem (png/jpg/jpeg/gif/webp)</label>
+              <input type="file" name="image" accept="image/*" class="form-control" id="imageInput">
+              <div class="form-text">Opcional. Mostraremos uma miniatura abaixo.</div>
+              <div class="mt-2">
+                <img id="preview" class="thumb d-none" alt="Prévia">
+              </div>
+            </div>
+
+            <div class="col-12">
+              <button class="btn btn-primary w-100">Salvar</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="card-title mb-0">Produtos</h5>
+          <span class="text-muted small">{{ products|length }} item(ns)</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Imagem</th>
+                <th>Nome</th>
+                <th class="d-none d-md-table-cell">Código</th>
+                <th>Qtd</th>
+                <th>Valor</th>
+                <th style="width:1px;"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in products %}
+              <tr>
+                <td>
+                  {% if p['image_path'] %}
+                    <img class="thumb" src="{{ url_for('static', filename=p['image_path']) }}" alt="img">
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="fw-semibold">{{ p['name'] }}</div>
+                  <div class="text-muted small d-md-none">Cod: {{ p['code'] }}</div>
+                  {% if p['description'] %}
+                    <div class="small text-body-secondary mt-1">{{ p['description'] }}</div>
+                  {% endif %}
+                </td>
+                <td class="d-none d-md-table-cell">{{ p['code'] }}</td>
+                <td>{{ p['quantity'] }}</td>
+                <td>R$ {{ '%.2f'|format(p['price']) }}</td>
+                <td>
+                  <form action="{{ url_for('delete_product', pid=p['id']) }}" method="post" onsubmit="return confirm('Remover este produto?');">
+                    <button class="btn btn-sm btn-outline-danger">Excluir</button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="6" class="text-center text-muted py-4">Nenhum produto ainda. Cadastre o primeiro!</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
